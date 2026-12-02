@@ -1,6 +1,7 @@
 # Portfolio 2027
 
-Next.js App Router starter using TypeScript, Tailwind CSS, Zod, and TanStack Query.
+Next.js App Router starter using TypeScript, Tailwind CSS, Zod, TanStack Query,
+Redux Toolkit, and i18next.
 Dependencies are managed with **Bun**; commit `bun.lock` with dependency changes.
 
 ## Getting started
@@ -51,7 +52,9 @@ automatic setup so their shared Git configuration stays untouched.
 - [src/app/page.tsx](src/app/page.tsx): home page (Server Component).
 - [src/app/layout.tsx](src/app/layout.tsx): root layout and metadata.
 - [src/app/globals.css](src/app/globals.css): Tailwind CSS entry point.
-- [src/app/providers.tsx](src/app/providers.tsx): TanStack Query provider, with an isolated client per mounted app and a 60-second stale time.
+- [src/app/providers.tsx](src/app/providers.tsx): Redux, i18next, and TanStack Query providers.
+- [src/redux/store.ts](src/redux/store.ts): Redux store factory and TypeScript types. Add reducers here and use the [typed hooks](src/redux/hooks.ts) in Client Components.
+- [translate/en.json](translate/en.json) and [translate/th.json](translate/th.json): translation dictionaries. Keep the keys aligned and read them with `useTranslation()` in Client Components.
 - [src/lib/schemas/contact.ts](src/lib/schemas/contact.ts): example Zod schema with inferred TypeScript types; no form submission endpoint is implemented.
 
 Use `@/` imports for files in `src`. Keep pages as Server Components by default;

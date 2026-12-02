@@ -1,3 +1,4 @@
+import { defaultLocale } from "@/lib/locale";
 import type { Metadata } from "next";
 import { Providers } from "./providers";
 import "./globals.css";
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang={defaultLocale}>
       <body>
         <Providers>{children}</Providers>
       </body>
