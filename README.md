@@ -1,65 +1,68 @@
 # Portfolio 2027
 
-Next.js App Router starter using TypeScript, Tailwind CSS, Zod, TanStack Query,
-Redux Toolkit, and i18next.
-Dependencies are managed with **Bun**; commit `bun.lock` with dependency changes.
+A personal portfolio built with Next.js 16 (App Router), React, TypeScript, and
+Tailwind CSS 4. The site currently serves a bilingual landing page at `/`.
+English is the default, and visitors can switch to Thai without leaving the page.
 
-## Getting started
+## Local development
 
-Requires Bun 1.3.14+ and a Node.js version supported by ESLint (20.19+ on
-Node 20, 22.13+ on Node 22, or Node 24+).
+Use Bun 1.3.14 and Node.js 24. If you use an older Node release, ESLint requires
+at least Node 20.19 or 22.13 on the corresponding release line.
 
 ```sh
-bun install
+bun install --frozen-lockfile
 bun run dev
 ```
 
-Open http://localhost:3000.
+Open [http://localhost:3000](http://localhost:3000).
+
+| Command             | Purpose                                              |
+| ------------------- | ---------------------------------------------------- |
+| `bun run dev`       | Start the development server                         |
+| `bun run build`     | Create a production build                            |
+| `bun run start`     | Serve the production build after running `build`     |
+| `bun run lint`      | Run ESLint and check formatting with Prettier        |
+| `bun run format`    | Format the project with four spaces per indent level |
+| `bun run typecheck` | Generate Next.js route types and check TypeScript    |
+
+Commit `bun.lock` with dependency changes. A normal Bun install in a regular Git
+checkout enables Husky; linked worktrees skip automatic hook installation.
+
+- **Pre-commit:** Checks formatting on staged files and runs ESLint on staged
+  JavaScript and TypeScript. It does not auto-fix files.
+- **Pre-push:** Runs lint, typecheck, and the production build.
 
 ## Docker
 
-Build and run the production image:
+The [Dockerfile](Dockerfile) builds on Alpine for `linux/amd64` and
+`linux/arm64`. The builder verifies the Bun download with SHA-256 and installs
+dependencies from the lockfile. The runtime serves the Next.js standalone
+output with Bun as the non-root `nextjs` user on port 3000.
 
 ```sh
 docker build -t portfolio-2027 .
 docker run --rm -p 3000:3000 portfolio-2027
 ```
 
-Open http://localhost:3000. The image builds with Bun and runs the Next.js
-standalone server as a non-root user.
+Open [http://localhost:3000](http://localhost:3000). The default image uses the
+API client's localhost fallback. The Docker build excludes local
+environment files and does not expose an API URL build argument.
 
-## Commands
+## API client
 
-```sh
-bun run dev        # Development server
-bun run build      # Production build
-bun run start      # Serve the production build
-bun run lint       # ESLint and Prettier checks
-bun run format     # Format the project with 4 spaces per indent level
-bun run typecheck  # Generate route types and check TypeScript
-```
+[request.ts](src/lib/request.ts) wraps native `fetch`. Use `request()` for a
+`{ data, error, status }` result, or `requestQuery()` when the caller should
+receive thrown errors, such as in TanStack Query. Use `json` for a JSON payload
+or `body` for native bodies such as `FormData`. Both accept an abort signal
+and an optional Zod schema.
 
-## Git hooks
+Requests take a root-relative path and default to `http://localhost:3000`.
+For a different API origin in local development, set `NEXT_PUBLIC_API_URL`
+in `.env.local`. Next.js embeds this public value in client code at build time;
+do not put credentials in it.
 
-`bun install` sets up Husky in a regular checkout. Linked Git worktrees skip
-automatic setup so their shared Git configuration stays untouched.
-
-- **Pre-commit:** Prettier checks staged source and content files; ESLint checks
-  staged JavaScript and TypeScript. Neither command auto-fixes files.
-- **Pre-push:** Runs lint, TypeScript checks, and the production build in order.
-
-## API requests
-
-[The API client](src/lib/request.ts) defaults to `http://localhost:3000`.
-Set `NEXT_PUBLIC_API_URL` to a different HTTP(S) origin when needed; Next.js
-includes this public value in the client build.
-
-Pass a path that starts with `/`. Use `request()` for a result with
-`{ data, error, status }` or `requestQuery()` to throw errors for TanStack Query.
-Pass `json` for a JSON request body, or `body` for native bodies such as
-`FormData`. An empty response returns `undefined` unless a schema transforms it.
-
-Example query for when a projects endpoint is available:
+This repository does not currently expose any API endpoints. Once an API serves
+`/api/projects`, a query can be defined like this:
 
 ```ts
 import { requestQuery } from "@/lib/request";
@@ -75,26 +78,23 @@ export const projectsQuery = queryOptions({
 });
 ```
 
-## Structure
+## Where to make changes
 
-- [src/app/(homepage)/page.tsx](<src/app/(homepage)/page.tsx>): home page (Server Component).
-- [src/app/layout.tsx](src/app/layout.tsx): root layout and metadata.
-- [src/app/globals.css](src/app/globals.css): Tailwind CSS entry point.
-- [src/app/providers.tsx](src/app/providers.tsx): Redux, i18next, and TanStack Query providers.
-- [src/redux/store.ts](src/redux/store.ts): Redux store factory and TypeScript types. Add reducers here and use the [typed hooks](src/redux/hooks.ts) in Client Components.
-- [translate/en.json](translate/en.json) and [translate/th.json](translate/th.json): translation dictionaries. Keep the keys aligned and read them with `useTranslation()` in Client Components.
-- [src/lib/schemas/contact.ts](src/lib/schemas/contact.ts): example Zod schema with inferred TypeScript types; no form submission endpoint is implemented.
+| Path                                                                              | Responsibility                                                          |
+| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [src/app/(homepage)/page.tsx](<src/app/(homepage)/page.tsx>)                      | Landing page at `/`                                                     |
+| [src/app/localized-intro.tsx](src/app/localized-intro.tsx)                        | Localized intro and Thai/English switch                                 |
+| [src/app/globals.css](src/app/globals.css)                                        | Global styles and Tailwind entry point                                  |
+| [src/app/providers.tsx](src/app/providers.tsx)                                    | Redux Toolkit, TanStack Query, and i18next providers                    |
+| [src/redux/](src/redux/)                                                          | App state, including language selection, with typed Redux hooks         |
+| [translate/en.json](translate/en.json) and [translate/th.json](translate/th.json) | i18next dictionaries; update both files when adding a translation key   |
+| [src/lib/schemas/contact.ts](src/lib/schemas/contact.ts)                          | Example contact validation schema; no submission handler is implemented |
 
-Use `@/` imports for files in `src`. Keep pages as Server Components by default;
-add `"use client"` to components using hooks such as `useQuery` or `useMutation`.
+Use `@/` for imports under `src/` and `@translate/` for dictionaries.
+Use `useTranslation()` in Client Components to read localized text. The
+language selection is kept in Redux for the current page session and resets
+to English on reload.
 
-Validate data with Zod, for example:
+## License
 
-```ts
-import { contactSchema } from "@/lib/schemas/contact";
-
-const result = contactSchema.safeParse(input);
-if (result.success) {
-    // result.data is validated and typed.
-}
-```
+[MIT](LICENSE)
