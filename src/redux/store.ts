@@ -2,11 +2,11 @@ import { configureStore } from "@reduxjs/toolkit";
 import localeReducer from "./localeSlice";
 
 export function makeStore() {
-  return configureStore({
-    reducer: {
-      locale: localeReducer,
-    },
-  });
+    return configureStore({
+        reducer: {
+            locale: localeReducer,
+        },
+    });
 }
 
 export type AppStore = ReturnType<typeof makeStore>;

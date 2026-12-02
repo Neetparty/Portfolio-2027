@@ -34,7 +34,8 @@ standalone server as a non-root user.
 bun run dev        # Development server
 bun run build      # Production build
 bun run start      # Serve the production build
-bun run lint       # ESLint
+bun run lint       # ESLint and Prettier checks
+bun run format     # Format the project with 4 spaces per indent level
 bun run typecheck  # Generate route types and check TypeScript
 ```
 
@@ -67,6 +68,6 @@ import { contactSchema } from "@/lib/schemas/contact";
 
 const result = contactSchema.safeParse(input);
 if (result.success) {
-  // result.data is validated and typed.
+    // result.data is validated and typed.
 }
 ```

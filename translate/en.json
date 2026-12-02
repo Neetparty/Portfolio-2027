@@ -1,9 +1,9 @@
 {
-  "home": {
-    "title": "Portfolio 2027",
-    "description": "A new space for my work. Coming soon."
-  },
-  "language": {
-    "label": "Language"
-  }
+    "home": {
+        "title": "Portfolio 2027",
+        "description": "A new space for my work. Coming soon."
+    },
+    "language": {
+        "label": "Language"
+    }
 }

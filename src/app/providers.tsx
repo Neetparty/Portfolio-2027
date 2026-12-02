@@ -10,35 +10,35 @@ import { I18nextProvider } from "react-i18next";
 import { Provider as ReduxProvider } from "react-redux";
 
 function LocaleProvider({ children }: { children: ReactNode }) {
-  const locale = useAppSelector(selectLocale);
-  const [i18n] = useState(createI18n);
+    const locale = useAppSelector(selectLocale);
+    const [i18n] = useState(createI18n);
 
-  useEffect(() => {
-    void i18n.changeLanguage(locale);
-    document.documentElement.lang = locale;
-  }, [i18n, locale]);
+    useEffect(() => {
+        void i18n.changeLanguage(locale);
+        document.documentElement.lang = locale;
+    }, [i18n, locale]);
 
-  return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
+    return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
 }
 
 export function Providers({ children }: { children: ReactNode }) {
-  const [store] = useState(makeStore);
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            staleTime: 60 * 1000,
-          },
-        },
-      }),
-  );
+    const [store] = useState(makeStore);
+    const [queryClient] = useState(
+        () =>
+            new QueryClient({
+                defaultOptions: {
+                    queries: {
+                        staleTime: 60 * 1000,
+                    },
+                },
+            }),
+    );
 
-  return (
-    <ReduxProvider store={store}>
-      <QueryClientProvider client={queryClient}>
-        <LocaleProvider>{children}</LocaleProvider>
-      </QueryClientProvider>
-    </ReduxProvider>
-  );
+    return (
+        <ReduxProvider store={store}>
+            <QueryClientProvider client={queryClient}>
+                <LocaleProvider>{children}</LocaleProvider>
+            </QueryClientProvider>
+        </ReduxProvider>
+    );
 }

@@ -5,13 +5,13 @@ import type { RootState } from "./store";
 const initialState: { language: Locale } = { language: defaultLocale };
 
 const localeSlice = createSlice({
-  name: "locale",
-  initialState,
-  reducers: {
-    setLocale(state, action: PayloadAction<Locale>) {
-      state.language = action.payload;
+    name: "locale",
+    initialState,
+    reducers: {
+        setLocale(state, action: PayloadAction<Locale>) {
+            state.language = action.payload;
+        },
     },
-  },
 });
 
 export const { setLocale } = localeSlice.actions;
