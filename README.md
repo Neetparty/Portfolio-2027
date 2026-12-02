@@ -48,9 +48,36 @@ automatic setup so their shared Git configuration stays untouched.
   staged JavaScript and TypeScript. Neither command auto-fixes files.
 - **Pre-push:** Runs lint, TypeScript checks, and the production build in order.
 
+## API requests
+
+[The API client](src/lib/request.ts) defaults to `http://localhost:3000`.
+Set `NEXT_PUBLIC_API_URL` to a different HTTP(S) origin when needed; Next.js
+includes this public value in the client build.
+
+Pass a path that starts with `/`. Use `request()` for a result with
+`{ data, error, status }` or `requestQuery()` to throw errors for TanStack Query.
+Pass `json` for a JSON request body, or `body` for native bodies such as
+`FormData`. An empty response returns `undefined` unless a schema transforms it.
+
+Example query for when a projects endpoint is available:
+
+```ts
+import { requestQuery } from "@/lib/request";
+import { queryOptions } from "@tanstack/react-query";
+import { z } from "zod";
+
+const projectsSchema = z.array(z.object({ id: z.string(), name: z.string() }));
+
+export const projectsQuery = queryOptions({
+    queryKey: ["projects"],
+    queryFn: ({ signal }) =>
+        requestQuery("/api/projects", { signal, schema: projectsSchema }),
+});
+```
+
 ## Structure
 
-- [src/app/page.tsx](src/app/page.tsx): home page (Server Component).
+- [src/app/(homepage)/page.tsx](<src/app/(homepage)/page.tsx>): home page (Server Component).
 - [src/app/layout.tsx](src/app/layout.tsx): root layout and metadata.
 - [src/app/globals.css](src/app/globals.css): Tailwind CSS entry point.
 - [src/app/providers.tsx](src/app/providers.tsx): Redux, i18next, and TanStack Query providers.
