@@ -15,6 +15,18 @@ bun run dev
 
 Open http://localhost:3000.
 
+## Docker
+
+Build and run the production image:
+
+```sh
+docker build -t portfolio-2027 .
+docker run --rm -p 3000:3000 portfolio-2027
+```
+
+Open http://localhost:3000. The image builds with Bun and runs the Next.js
+standalone server as a non-root user.
+
 ## Commands
 
 ```sh
